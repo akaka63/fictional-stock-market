@@ -7,7 +7,10 @@ function App() {
   return <>
     <main className="wrap">
       <header className="apphead">
-        <span className="icon" aria-hidden="true" style={{ '--tint': "#e8f2ce", '--tone': "#456118" }}>⌁</span>
+        <div className="head-controls">
+          <span className="icon" aria-hidden="true">⌁</span>
+          <a className="source-link" href="https://github.com/akaka63/fictional-stock-market">GitHub</a>
+        </div>
         <div><h1>架空株式市場シミュレーター</h1><p>架空の株価を見ながら仮想資金で売買する。</p></div>
       </header>
       <Market />

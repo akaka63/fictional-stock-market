@@ -50,14 +50,14 @@ function PriceChart({ company }) {
     {[0, .25, .5, .75, 1].map(fraction => {
       const price = bottom + (top - bottom) * fraction;
       return <React.Fragment key={fraction}>
-        <line x1="70" x2="518" y1={y(price)} y2={y(price)} stroke="#d3dded" />
-        <text x="65" y={y(price) + 4} textAnchor="end" fontSize="12" fill="#4f5e76">{yen(price)}</text>
+        <line x1="70" x2="518" y1={y(price)} y2={y(price)} stroke="#424852" />
+        <text x="65" y={y(price) + 4} textAnchor="end" fontSize="12" fill="#b5beca">{yen(price)}</text>
       </React.Fragment>;
     })}
-    <polyline points={quotes.map((quote, i) => x(i) + ',' + y(quote.price)).join(' ')} fill="none" stroke="#2456be" strokeWidth="2.5" />
-    <circle cx={x(quotes.length - 1)} cy={y(last.price)} r="4" fill="#2456be" />
-    <text x="70" y="198" fontSize="13" fill="#4f5e76">{quotes[0].tick}期</text>
-    {quotes.length > 1 && <text x="518" y="198" textAnchor="end" fontSize="13" fill="#4f5e76">{last.tick}期</text>}
+    <polyline points={quotes.map((quote, i) => x(i) + ',' + y(quote.price)).join(' ')} fill="none" stroke="#c9eb85" strokeWidth="2.5" />
+    <circle cx={x(quotes.length - 1)} cy={y(last.price)} r="4" fill="#c9eb85" />
+    <text x="70" y="198" fontSize="13" fill="#b5beca">{quotes[0].tick}期</text>
+    {quotes.length > 1 && <text x="518" y="198" textAnchor="end" fontSize="13" fill="#b5beca">{last.tick}期</text>}
   </svg>;
 }
 
@@ -121,8 +121,20 @@ export function Market() {
       <Metric label="資産総額">{yen(equity)}</Metric><Metric label="現金">{yen(cash)}</Metric>
       <Metric label="通算損益">{signed(equity - initialCash)}</Metric><Metric label="実現損益">{signed(realized)}</Metric>
     </div>
-    <div className="split">
-      <section className="panel stack">
+    <div className="split stage-first">
+      <section className="panel stage market-graph">
+        <h2>{company.company} {yen(company.price)}</h2>
+        <PriceChart company={company} />
+        <div className="scroll" tabIndex={0}><table>
+          <thead><tr><th>銘柄</th><th>株価</th><th>前期比</th></tr></thead>
+          <tbody>{companies.map(item => {
+            const change = item.price - item.previous;
+            return <tr key={item.code}><td>{item.code}　{item.company}</td><td>{yen(item.price)}</td>
+              <td className={change > 0 ? 'good' : change < 0 ? 'warn' : undefined}>{signed(change)}</td></tr>;
+          })}</tbody>
+        </table></div>
+      </section>
+      <section className="panel stack market-trade">
         <h2>仮想取引</h2>
         <form className="stack" onSubmit={order}>
           <Field label="架空銘柄"><select value={selected} onChange={event => setSelected(Number(event.target.value))}>
@@ -142,21 +154,9 @@ export function Market() {
         <p className="muted">自動更新は5秒ごと。価格、企業、ニュースはすべて架空です。</p>
         <p className={'status' + (error ? ' warn' : '')} aria-live="polite">{message}</p>
       </section>
-      <section className="panel">
-        <h2>{company.company} {yen(company.price)}</h2>
-        <PriceChart company={company} />
-        <div className="scroll" tabIndex={0}><table>
-          <thead><tr><th>銘柄</th><th>株価</th><th>前期比</th></tr></thead>
-          <tbody>{companies.map(item => {
-            const change = item.price - item.previous;
-            return <tr key={item.code}><td>{item.code}　{item.company}</td><td>{yen(item.price)}</td>
-              <td className={change > 0 ? 'good' : change < 0 ? 'warn' : undefined}>{signed(change)}</td></tr>;
-          })}</tbody>
-        </table></div>
-      </section>
     </div>
     <div className="split equal">
-      <section className="panel">
+      <section className="panel market-data">
         <h2>保有銘柄</h2>
         {holdings.length ? <div className="scroll" tabIndex={0}><table>
           <thead><tr><th>銘柄</th><th>株数</th><th>平均取得</th><th>評価額</th><th>評価損益</th></tr></thead>
