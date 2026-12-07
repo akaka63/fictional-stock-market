@@ -208,3 +208,7 @@ td input[type=number] { width: 4.5em; }
   .apphead .source-link { grid-row: 1; grid-column: 3; justify-self: end; }
   .apphead > :last-child { grid-row: 1; grid-column: 2; }
 }
+
+:root { background: #121a15; color: var(--ink); --accent: #c8ea96; --surface: #19271e; --well: color-mix(in srgb, #121a15 72%, #19271e); --line: #344c3b; --soft-line: #344c3b; }
+
+.apphead{background:linear-gradient(105deg,#1c3527,#19231d)}.market-graph,.order-ledger{border-top:3px solid #83a972}.market-graph th,.order-ledger th{background:#24362a}.order-preview{margin:0;padding:9px 12px;display:flex;justify-content:space-between;gap:10px;background:var(--well);border-radius:8px;color:var(--muted)}.order-preview strong{color:var(--accent);font-variant-numeric:tabular-nums}.order-ledger td{white-space:nowrap}

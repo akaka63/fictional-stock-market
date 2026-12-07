@@ -17,7 +17,7 @@ function openMarket() {
     const price = Math.round(random(750, 4800));
     return { ...industry, company: names[i] + industry.name, price, previous: price, shares: 0, cost: 0, history: [{ tick: 0, price }] };
   });
-  return { cash: initialCash, realized: 0, companies, tick: 0, news: ['市場が取引を開始しました。'], message: '', error: false };
+  return { orders: [], cash: initialCash, realized: 0, companies, tick: 0, news: ['市場が取引を開始しました。'], message: '', error: false };
 }
 
 function moveMarket(market, newsChance, newsIndex, rises, changes) {
@@ -101,6 +101,7 @@ export function Market() {
       return {
         ...previous,
         cash: previous.cash + (selling ? cost : -cost),
+        orders: [...previous.orders, { id: previous.orders.length + 1, tick: previous.tick, company: stock.company, count, cost, selling }],
         realized: previous.realized + (selling ? cost - basis : 0),
         companies: previous.companies.map((item, i) => i === selected ? updated : item),
         error: false,
@@ -141,6 +142,7 @@ export function Market() {
             {companies.map((item, i) => <option key={item.code} value={i}>{item.company}</option>)}
           </select></Field>
           <Field label="数量（株）"><input type="number" min={1} max={100000} required value={quantity} onChange={event => setQuantity(event.target.value)} /></Field>
+          <p className="order-preview">約定見込み <strong>{quantity && Number(quantity) > 0 ? yen(company.price * Number(quantity)) : '—'}</strong></p>
           <div className="row">
             <button className="primary" type="submit" value="buy">購入</button>
             <button type="submit" value="sell">売却</button>
@@ -169,5 +171,16 @@ export function Market() {
       </section>
       <section className="panel"><h2>架空ニュース</h2><ul className="news">{news.map(item => <li key={item}>{item}</li>)}</ul></section>
     </div>
+    <section className="panel order-ledger">
+      <div className="panel-head"><h2>取引履歴</h2><span className="muted">{market.orders.length}件</span></div>
+      {market.orders.length ? <div className="scroll" tabIndex={0} role="region" aria-label="取引履歴の表">
+        <table><thead><tr><th>時点</th><th>銘柄</th><th>売買</th><th>数量</th><th>約定額</th></tr></thead>
+          <tbody>{[...market.orders].reverse().map(entry => <tr key={entry.id}>
+            <td>{entry.tick}期</td><td>{entry.company}</td><td>{entry.selling ? '売却' : '購入'}</td>
+            <td>{entry.count} 株</td><td>{yen(entry.cost)}</td>
+          </tr>)}</tbody>
+        </table>
+      </div> : <p className="muted">購入・売却すると約定内容をここに記録します。</p>}
+    </section>
   </>;
 }
